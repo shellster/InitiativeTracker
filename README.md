@@ -152,9 +152,25 @@ interface writes back valid v1-compatible JSON.
 
 The serial protocols are ported from
 [turing-smart-screen-python](https://github.com/mathoudebine/turing-smart-screen-python)
-by Matthieu Houdebine and contributors (GPL-3.0). Supported hardware and
-known quirks (color glitches on some RevA screens, per-revision
-differences) are documented there and in the v1 README.
+by Matthieu Houdebine and contributors (GPL-3.0). Known quirks (color
+glitches on some RevA screens, per-revision differences) are documented
+there and in the v1 README.
+
+The following screens are currently supported:
+
+| Model | `screen_model` | Hardware |
+|---|---|---|
+| Rev A | `LcdCommRevA` | Turing Smart Screen 3.5" and UsbMonitor screens (3.5", 5", 7") |
+| Rev B | `LcdCommRevB` | XuanFang 3.5" (rev. B and flagship) |
+| Rev C | `LcdCommRevC` | Turing Smart Screen 5" |
+| Rev D | `LcdCommRevD` | Kipye Qiye Smart Display 3.5" |
+| Emulated | `LcdEmulated` | Software-only emulated screen (no hardware) |
+
+Pull requests for additional screen support are welcome and appreciated.
+If a new revision becomes available in the upstream
+turing-smart-screen-python library, the driver can be ported into
+`code/v2/internal/lcd/` and added to the model list in
+`code/v2/internal/lcd/new.go`.
 
 **macOS note:** USB serial auto-detection on macOS needs cgo (IOKit),
 which cannot be cross-compiled from Linux/Windows. Build with `just
