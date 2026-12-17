@@ -1,0 +1,60 @@
+set positional-arguments
+
+default: build-all
+
+# Build every supported OS/architecture into dist/
+build-all:
+    just build linux amd64
+    just build linux arm64
+    just build windows amd64
+    just build windows arm64
+    just build darwin amd64
+    just build darwin arm64
+    @echo "All binaries are in dist/"
+
+dist-dir:
+    mkdir -p dist
+
+# Build one platform: just build <goos> <goarch>
+build os arch: dist-dir
+    #!/usr/bin/env bash
+    set -euo pipefail
+    suffix=""
+    if [ "{{os}}" = "windows" ]; then suffix=".exe"; fi
+    CGO_ENABLED=0 GOOS={{os}} GOARCH={{arch}} go build -trimpath -ldflags="-s -w" \
+        -o "dist/initiative-tracker-{{os}}-{{arch}}${suffix}" .
+    echo "Built dist/initiative-tracker-{{os}}-{{arch}}${suffix}"
+
+# Native build for the current platform (keeps cgo enabled, which macOS
+# USB auto-detection needs: just run this recipe on the Mac itself)
+build-native *args: dist-dir
+    #!/usr/bin/env bash
+    set -euo pipefail
+    suffix=""
+    if [ "$(go env GOOS)" = "windows" ]; then suffix=".exe"; fi
+    go build -trimpath -o "dist/initiative-tracker${suffix}" . {{args}}
+    echo "Built dist/initiative-tracker${suffix}"
+
+run *args: build-native
+    #!/usr/bin/env bash
+    set -euo pipefail
+    suffix=""
+    if [ "$(go env GOOS)" = "windows" ]; then suffix=".exe"; fi
+    "dist/initiative-tracker${suffix}" {{args}}
+
+test:
+    go test ./...
+
+vet:
+    go vet ./...
+
+fmt:
+    gofmt -w .
+
+clean:
+    rm -rf dist
+    rm -f screencap.png .cache
+
+# Show all recipes
+list:
+    just --list

@@ -1,0 +1,5 @@
+dist/
+.cache
+screencap.png
+tmp
+initiative.json

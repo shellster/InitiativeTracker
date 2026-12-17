@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Initiative Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Initiative Tracker</h1>
+  <div class="spacer"></div>
+  <button id="btn-save" class="tool" title="Save Config">
+    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M2.5 2.5h8.5l2.5 2.5v8.5h-11z"></path>
+      <path d="M5 2.5v3.5h5V2.5"></path>
+      <rect x="4.5" y="9" width="7" height="4.5"></rect>
+    </svg>
+    <span id="save-dot" class="save-dot hidden"></span>
+  </button>
+  <button id="btn-reorder" class="tool" title="Refresh Order">⟳</button>
+  <button id="btn-restart" class="tool" title="Restart Initiative">⟲</button>
+  <button id="btn-display" class="good">Start Display</button>
+  <button id="btn-sim" class="icon" title="open the emulated screen in its own window">
+    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <rect x="1.5" y="2" width="13" height="9" rx="1"></rect>
+      <path d="M5.5 14h5"></path>
+      <path d="M8 11v3"></path>
+    </svg>
+  </button>
+  <button id="btn-gear" class="icon" title="display settings">⚙</button>
+</header>
+
+<div id="settings-modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Display Settings</h2>
+      <button id="btn-settings-close" class="icon" title="close">✕</button>
+    </div>
+
+    <label class="field">Display type
+      <select id="set-model">
+        <option value="LcdCommRevA">Rev A — Turing / UsbPCMonitor (default)</option>
+        <option value="LcdCommRevB">Rev B — XuanFang</option>
+        <option value="LcdCommRevC">Rev C — Turing 5"</option>
+        <option value="LcdCommRevD">Rev D — Kipye</option>
+        <option value="LcdEmulated">Emulated Only</option>
+      </select>
+    </label>
+    <label class="field">Port <span class="hint">(path, or AUTO to detect)</span>
+      <input type="text" id="set-port" placeholder="AUTO">
+    </label>
+    <label class="field">Brightness <span class="hint">(<span id="brightness-value">100</span>%)</span>
+      <input type="range" id="set-brightness" min="0" max="100" step="1">
+    </label>
+
+    <label class="field">Emulated screen resolution
+      <select id="set-simres">
+        <option value="match">Match real screen</option>
+        <option value="480x320">480 × 320 (3.5")</option>
+        <option value="800x480">800 × 480 (5")</option>
+        <option value="1024x600">1024 × 600 (7")</option>
+        <option value="800x600">800 × 600</option>
+        <option value="1280x1024">1280 × 1024</option>
+      </select>
+    </label>
+
+    <button id="btn-open-sim" class="wide">Open emulated display ↗</button>
+    <p class="hint">The emulated screen always runs alongside real hardware — view it any time with the screen icon button. “Emulated Only” skips the real screen entirely.</p>
+
+    <h3>Row colors</h3>
+    <div class="color-grid">
+      <div class="color-row">
+        <span class="color-label">Currently up</span>
+        <label>text <input type="color" id="col-currently-up-fg"></label>
+        <label>background <input type="color" id="col-currently-up-bg"></label>
+      </div>
+      <div class="color-row">
+        <span class="color-label">On deck</span>
+        <label>text <input type="color" id="col-on-deck-fg"></label>
+        <label>background <input type="color" id="col-on-deck-bg"></label>
+      </div>
+      <div class="color-row">
+        <span class="color-label">Default</span>
+        <label>text <input type="color" id="col-default-fg"></label>
+        <label>background <input type="color" id="col-default-bg"></label>
+      </div>
+      <div class="color-row">
+        <span class="color-label"><input type="checkbox" id="col-enemy-on"> Enemy rows</span>
+        <label>text <input type="color" id="col-enemy-fg"></label>
+        <label>background <input type="color" id="col-enemy-bg"></label>
+      </div>
+      <div class="color-row">
+        <span class="color-label"><input type="checkbox" id="col-player-on"> Player rows</span>
+        <label>text <input type="color" id="col-player-fg"></label>
+        <label>background <input type="color" id="col-player-bg"></label>
+      </div>
+    </div>
+
+    <hr class="modal-divider">
+
+    <label class="field">Goes first on tie
+      <select id="set-tiebreak">
+        <option value="players">Players</option>
+        <option value="enemies">Enemies</option>
+        <option value="random">Random</option>
+      </select>
+    </label>
+
+    <div class="modal-actions">
+      <button id="btn-settings-save" class="primary">Save &amp; Apply</button>
+    </div>
+  </div>
+</div>
+
+<section class="lcd-wrap">
+  <div class="lcd-head">
+    <div class="head-left">
+      <span id="round-label">—</span>
+      <span id="screen-status" class="screen-status">Screen Status: <span id="screen-bubble" class="bubble off"></span></span>
+      <span id="draw-indicator" class="draw-indicator hidden"><span class="spinner"></span>Screen updating…</span>
+    </div>
+    <div class="nav">
+      <button id="btn-prev">◂ Prev</button>
+      <button id="btn-next" class="primary">Next ▸</button>
+    </div>
+  </div>
+  <div id="lcd" class="lcd">
+    <div id="lcd-rows"></div>
+  </div>
+</section>
+
+<section class="lists">
+  <div class="box">
+    <h2>Players</h2>
+    <table class="rows">
+      <thead>
+        <tr>
+          <th class="col-show" title="include in initiative">Show</th>
+          <th class="col-name">Name</th>
+          <th class="col-ini">Initiative</th>
+          <th class="col-btn"><button type="button" class="thbtn" title="incapacitated: struck through and skipped while set">💤</button></th>
+          <th class="col-btn"><button type="button" class="thbtn" id="th-surprise-players" title="surprise round: acts before normal initiative (click to toggle all players)">❗</button></th>
+          <th class="col-btn"><button type="button" class="thbtn" title="delete">✕</button></th>
+        </tr>
+      </thead>
+      <tbody id="player-rows"></tbody>
+    </table>
+    <div class="add-panel">
+      <input type="text" id="new-player" placeholder="Player name" autocomplete="off">
+      <span class="add-label">Initiative</span>
+      <input type="number" id="player-ini" class="add-num" value="1" step="1" title="initiative given to a newly added player">
+      <button id="btn-add-player">+ Add</button>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Enemies</h2>
+    <table class="rows">
+      <thead>
+        <tr>
+          <th class="col-show" title="include in initiative">Show</th>
+          <th class="col-name">Name</th>
+          <th class="col-ini">Initiative</th>
+          <th class="col-btn"><button type="button" class="thbtn" title="incapacitated: struck through and skipped while set">💤</button></th>
+          <th class="col-btn"><button type="button" class="thbtn" id="th-surprise-enemies" title="surprise round: acts before normal initiative (click to toggle all enemies)">❗</button></th>
+          <th class="col-btn"><button type="button" class="thbtn" title="delete">✕</button></th>
+        </tr>
+      </thead>
+      <tbody id="enemy-rows"></tbody>
+    </table>
+    <div class="add-panel">
+      <input type="text" id="new-enemy" placeholder="Enemy name" autocomplete="off">
+      <span class="add-label" title="base initiative bonus added to every enemy auto-roll">Bonus</span>
+      <input type="number" id="enemy-bonus" class="add-num" step="1" title="base initiative bonus added to every enemy auto-roll">
+      <button id="btn-add-enemy">+ Add</button>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<div id="confirm-modal" class="modal hidden">
+  <div class="modal-box small">
+    <p id="confirm-text"></p>
+    <div class="modal-actions">
+      <button id="confirm-cancel">Cancel</button>
+      <button id="confirm-ok" class="primary">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

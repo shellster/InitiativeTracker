@@ -1,0 +1,311 @@
+* { box-sizing: border-box; }
+/* The dark background lives on the root element so it fills the whole
+ * browser window, not just the centered content column. The scrollbar
+ * gutter is reserved on BOTH edges so the centered column stays truly
+ * centered even when the classic scrollbar takes layout space. */
+html {
+  background: #14161a;
+  scrollbar-gutter: stable both-edges;
+}
+body {
+  margin: 0 auto;
+  padding: 12px;
+  max-width: 900px;
+  font: 14px/1.4 system-ui, sans-serif;
+  color: #dfe3ea;
+  min-height: 100vh;
+}
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+header h1 { font-size: 18px; margin: 0; }
+.spacer { flex: 1; }
+header button {
+  height: 30px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button {
+  font: inherit;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid #3a3f47;
+  background: #22262c;
+  color: #dfe3ea;
+  cursor: pointer;
+}
+button:hover { background: #2b3038; }
+button.primary { background: #2456a6; border-color: #2e63bd; }
+button.primary:hover { background: #2a62b5; }
+button.good { background: #22662f; border-color: #2c7e3b; }
+button.good:hover { background: #28742f; }
+button.stop { background: #8a2f2f; border-color: #a33; }
+button.stop:hover { background: #973636; }
+button.danger { background: transparent; border: none; color: #e06c5f; }
+button.danger:hover { color: #ff8a7a; }
+button:disabled { opacity: .4; cursor: default; }
+
+/* LCD mock */
+.lcd-wrap { margin: 0 0 14px; max-width: none; }
+.lcd-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.lcd-head span { font-weight: 600; }
+.nav { display: flex; gap: 6px; }
+.lcd {
+  position: relative;
+  border: 6px solid #23262b;
+  border-radius: 8px;
+  background: #000;
+  padding: 6px 10px;
+  height: 210px; /* compact; not a strict emulation */
+  box-shadow: inset 0 0 24px rgba(0,0,0,.8);
+  display: flex;
+}
+#lcd-rows {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3f47 transparent;
+}
+#lcd-rows::-webkit-scrollbar { width: 8px; }
+#lcd-rows::-webkit-scrollbar-thumb { background: #3a3f47; border-radius: 4px; }
+#lcd-rows::-webkit-scrollbar-track { background: transparent; }
+.lcd-row {
+  flex: none;      /* fixed height: rows never stretch, even when few */
+  height: 31px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 17px/1 ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
+  padding: 0 10px;
+  border-bottom: 2px solid #26262b; /* separator line between rows */
+  white-space: pre;
+  cursor: grab;
+}
+.lcd-row:last-child { border-bottom: none; }
+.lcd-row .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.lcd-row.incap .name, .lcd-row.incap .ini { text-decoration: line-through; }
+/* While dragging, the row becomes an empty slot: the neighbors part to
+ * show the drop position. */
+.lcd-row.gap {
+  background: transparent !important;
+  outline: 2px dashed #5a626c;
+}
+.lcd-row.gap > * { visibility: hidden; }
+.lcd-row .etag, .lcd-row .ptag {
+  flex: none;
+  /* Fixed-width, text-centered column: ENEMY and PLAYER badges align. */
+  min-width: 58px;
+  text-align: center;
+  font: 700 9px/1 system-ui, sans-serif;
+  letter-spacing: .08em;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.lcd-row .etag { background: #5a2f2f; color: #f0b7b0; }
+.lcd-row .ptag { background: #22662f; color: #a8e0b4; }
+.lcd-row .ini { flex: none; min-width: 34px; text-align: right; }
+.hidden { display: none !important; }
+.head-left { display: flex; align-items: center; gap: 14px; }
+.screen-status { font-size: 12px; color: #8a929c; display: flex; align-items: center; gap: 5px; }
+.bubble {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.bubble.on { background: #3fbf5a; box-shadow: 0 0 6px #3fbf5a; }
+.bubble.off { background: #c94a3f; box-shadow: 0 0 6px #c94a3f; }
+.draw-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #e8c35a;
+}
+.spinner {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #e8c35a40;
+  border-top-color: #e8c35a;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Lists */
+.lists { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* Grid items default to min-width: auto (min-content), which made the
+ * columns unequal and overflowed the container. */
+.lists .box { min-width: 0; }
+.box {
+  border: 1px solid #2c3138;
+  border-radius: 8px;
+  background: #1b1e23;
+  padding: 10px;
+}
+.box h2 { font-size: 14px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .08em; color: #aab3bd; }
+table.rows { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.rows td { padding: 2px 4px; vertical-align: middle; overflow: hidden; }
+/* Action columns (checkbox, tags, delete) center in header and body alike. */
+table.rows th.col-show, table.rows td:nth-child(1),
+table.rows th.col-ini, table.rows td:nth-child(3),
+table.rows th.col-btn, table.rows td:nth-child(4),
+table.rows td:nth-child(5), table.rows td:nth-child(6) { text-align: center; }
+table.rows th.col-show { width: 48px; }
+table.rows th.col-ini { width: 84px; }
+table.rows th.col-btn { width: 48px; padding: 2px 0 6px; }
+table.rows th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #8a929c;
+  text-align: left;
+  padding: 2px 4px 6px;
+  border-bottom: 1px solid #2c3138;
+  font-weight: 600;
+}
+table.rows th button.thbtn {
+  padding: 3px 9px;
+  font-size: 13px;
+  line-height: 1;
+}
+table.rows th button.thbtn.inc-active { background: #6b5b1e; border-color: #8a7426; }
+table.rows tr.incap .name { text-decoration: line-through; opacity: .65; }
+table.rows td button.rowbtn { padding: 2px 6px; font-size: 13px; }
+table.rows td button.rowbtn.inc-active { background: #6b5b1e; border-color: #8a7426; }
+table.rows .name { font-weight: 600; }
+table.rows input[type=number] {
+  width: 64px;
+  font: inherit;
+  padding: 3px 5px;
+  border-radius: 5px;
+  border: 1px solid #3a3f47;
+  background: #262a31;
+  color: #dfe3ea;
+}
+table.rows tr.inactive .name, table.rows tr.inactive input { opacity: .4; }
+/* Add panel: slightly offset, lighter than the box background; the add
+ * button sits vertically centered on the right. */
+.add-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #22262c;
+  border: 1px solid #2c3138;
+  border-radius: 8px;
+}
+.add-panel input[type=text] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid #3a3f47;
+  background: #1b1e23;
+  color: #dfe3ea;
+}
+.add-panel .add-label {
+  flex: none;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #8a929c;
+  white-space: nowrap;
+}
+.add-panel input[type=number] {
+  flex: none;
+  width: 70px;
+  font: inherit;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid #3a3f47;
+  background: #1b1e23;
+  color: #dfe3ea;
+  text-align: center;
+}
+.add-panel button { flex: none; }
+
+/* Header save/restart tools */
+button.tool {
+  position: relative;
+  height: 30px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  background: transparent;
+}
+
+.save-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e8c35a;
+  border: 1px solid #1b1e23;
+}
+
+
+button.icon {
+  font-size: 15px;
+  background: transparent;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.modal-box p { margin: 0 0 4px; }
+.modal-box.small { width: min(380px, 92vw); }
+.modal-box {
+  background: #1b1e23;
+  border: 1px solid #2c3138;
+  border-radius: 10px;
+  padding: 16px;
+  width: min(480px, 92vw);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.modal-head h2 { font-size: 16px; margin: 0; }
+.field { display: block; margin: 10px 0; }
+.field input, .field select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font: inherit;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid #3a3f47;
+  background: #262a31;
+  color: #dfe3ea;
+}
+.field .num { width: 80px; }
+.field input[type=range] { width: 100%; }
+button.wide { width: 100%; margin-top: 6px; }
+.modal-box h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #aab3bd; margin: 14px 0 6px; }
+.color-grid { display: flex; flex-direction: column; gap: 6px; }
+.color-row { display: flex; align-items: center; gap: 12px; }
+.color-label { width: 120px; display: flex; gap: 6px; align-items: center; }
+.color-row label { display: flex; align-items: center; gap: 4px; font-size: 12px; color: #aab3bd; }
+.color-row input[type=color] { width: 34px; height: 24px; padding: 0; border: 1px solid #3a3f47; border-radius: 4px; background: none; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.modal-divider {
+  border: none;
+  border-top: 1px solid #2c3138;
+  margin: 16px 0 12px;
+}
+.hint { font-size: 12px; color: #8a929c; }

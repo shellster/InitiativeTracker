@@ -1,0 +1,29 @@
+{
+    "screen_port": "AUTO",
+    "screen_model": "LcdCommRevA",
+    "screen_brightness_percentage": 100,
+    "currently_up_foreground_color": [0, 9, 148],
+    "currently_up_background_color": [255, 255, 255],
+    "default_foreground_color": [0, 9, 148],
+    "default_background_color": [0, 0, 0],
+    "on_deck_foreground_color": [0, 9, 148],
+    "on_deck_background_color": [229, 194, 157],
+    "enemy_foreground_color": [0, 9, 148],
+    "enemy_background_color": [189, 101, 101],
+    "player_foreground_color": [0, 255, 64],
+    "player_background_color": [108, 90, 90],
+    "goes_first_on_tie": "players",
+    "player_order": {
+        "Bob": 2,
+        "Darius": 10,
+        "Falcon": 1,
+        "-Zed": 7
+    },
+    "enemy_order": {
+        "Goblin 1": 14,
+        "Goblin 2": 12,
+        "Bee Swarm": 6
+    },
+    "enemy_initiative_bonus": 1,
+    "emulated_resolution": "match"
+}
